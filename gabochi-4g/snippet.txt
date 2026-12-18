@@ -1,0 +1,3 @@
+  {id:"matchaberry", nama:"Matcha Berry", harga:12000, stok:9, warna:"#F9C9D4", laris:false, desk:"Perpaduan lembut matcha premium dengan segarnya rasa buah berry.", foto:"foto/matcha-berry.jpg"},
+  {id:"chocomint", nama:"Choco Mint", harga:10000, stok:9, warna:"#F9C9D4", laris:false, desk:"Manisnya cokelat pekat berpadu sensasi dingin mint yang menyegarkan.", foto:"foto/choco-mint.jpg"},
+  {id:"matchamint", nama:"Matcha Mint", harga:10000, stok:9, warna:"#F9C9D4", laris:false, desk:"Aroma khas matcha yang creamy dengan sentuhan sejuk rasa mint.", foto:"foto/matcha-mint.jpg"},

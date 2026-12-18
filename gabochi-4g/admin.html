@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin stok — Gabochi 4G</title>
+<style>
+body{margin:0;background:#fff;color:#3F4A1A;font:17px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px}
+h1{color:#5E7A1E;font-size:26px;margin:0 0 16px}
+input{width:100%;padding:12px;border:2px solid #F9C9D4;border-radius:12px;font-size:16px;box-sizing:border-box}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F9C9D4}
+.baris input{width:80px;text-align:center}
+.habis{color:#D7262E;font-weight:700}
+button{border:0;border-radius:999px;padding:14px 20px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;background:#F9C9D4;color:#3F4A1A}
+button.utama{background:#5E7A1E;color:#fff;flex:2}
+#msg{min-height:24px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Admin stok Gabochi 4G</h1>
+<label for="key">Kata rahasia admin</label>
+<input id="key" type="password" autocomplete="off" style="margin:4px 0 16px">
+<div id="daftar"></div>
+<div style="display:flex;gap:10px;margin-top:16px">
+ <button id="isi" style="flex:1">Isi semua 9</button>
+ <button id="simpan" class="utama">Simpan semua</button>
+</div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+/* Daftar rasa: samakan dengan PRODUK di index.html dan api/_db.js */
+const RASA = {stroberi:"Strawberry", chocooreo:"Choco Oreo", oreo:"Vanilla Oreo", mangga:"Mangga", taro:"Taro", chocoberry:"Choco Berry", matcha:"Matcha", matchaberry:"Matcha Berry", chocomint:"Choco Mint", matchamint:"Matcha Mint"};
+const $ = id => document.getElementById(id);
+function pesan(t, ok) { $("msg").textContent = t; $("msg").style.color = ok ? "#3B6D11" : "#D7262E"; }
+function tampil(s) {
+  $("daftar").innerHTML = Object.keys(RASA).map(id => {
+    const n = s[id];
+    return `<div class="baris"><span>${RASA[id]}</span><span>${n === 0 ? '<span class="habis">Habis</span>' : n + " pcs"}</span>
+      <input type="number" min="0" value="${n}" id="s-${id}" aria-label="Stok baru ${RASA[id]}"></div>`;
+  }).join("");
+}
+async function muat() {
+  try { tampil(await (await fetch("/api/stok", {cache: "no-store"})).json()); }
+  catch (e) { pesan("Gagal memuat stok. Coba muat ulang halaman."); }
+}
+$("isi").onclick = () => Object.keys(RASA).forEach(id => { const i = $("s-" + id); if (i) i.value = 9; });
+$("simpan").onclick = async () => {
+  const key = $("key").value;
+  if (!key) return pesan("Isi kata rahasia admin dulu.");
+  const stok = {};
+  Object.keys(RASA).forEach(id => { stok[id] = +$("s-" + id).value; });
+  try {
+    const r = await fetch("/api/stok", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, stok})});
+    const d = await r.json();
+    if (!r.ok) return pesan(d.error || "Gagal menyimpan.");
+    tampil(d); pesan("Stok tersimpan.", true);
+  } catch (e) { pesan("Gagal menyimpan. Coba lagi."); }
+};
+muat();
+</script>
+</body>
+</html>
